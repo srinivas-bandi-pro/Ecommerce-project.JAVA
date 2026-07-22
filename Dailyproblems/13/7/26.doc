@@ -201,3 +201,79 @@ mysql> SELECT
 3 rows in set (0.03 sec)
 
 mysql>
+
+
+***********************task_management************************************
+
+ERROR 1050 (42S01): Table 'student' already exists
+mysql> -- Create a New Database
+mysql> CREATE DATABASE task_management_db;
+Query OK, 1 row affected (0.04 sec)
+
+mysql>
+mysql> -- Use the Database
+mysql> USE task_management_db;
+Database changed
+mysql> CREATE TABLE students (
+    ->     student_id INT PRIMARY KEY,
+    ->     student_name VARCHAR(50)
+    -> );
+Query OK, 0 rows affected (0.07 sec)
+
+mysql> CREATE TABLE tasks (
+    ->     task_id INT PRIMARY KEY,
+    ->     task_title VARCHAR(100),
+    ->     student_id INT,
+    ->     status VARCHAR(20),
+    ->     FOREIGN KEY (student_id) REFERENCES students(student_id)
+    -> );
+Query OK, 0 rows affected (0.08 sec)
+
+mysql> INSERT INTO students VALUES
+    -> (1, 'Rahul'),
+    -> (2, 'Priya'),
+    -> (3, 'Aman'),
+    -> (4, 'Sneha');
+Query OK, 4 rows affected (0.03 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> INSERT INTO tasks VALUES
+    -> (101, 'SQL Assignment', 1, 'Submitted'),
+    -> (102, 'Java Project', 2, 'Pending'),
+    -> (103, 'HTML Task', 1, 'Submitted');
+Query OK, 3 rows affected (0.01 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+mysql> SELECT
+    ->     t.task_title AS 'Task Name',
+    ->     s.student_name AS 'Student Name',
+    ->     t.status AS 'Status'
+    -> FROM tasks t
+    -> INNER JOIN students s
+    -> ON t.student_id = s.student_id;
++----------------+--------------+-----------+
+| Task Name      | Student Name | Status    |
++----------------+--------------+-----------+
+| SQL Assignment | Rahul        | Submitted |
+| Java Project   | Priya        | Pending   |
+| HTML Task      | Rahul        | Submitted |
++----------------+--------------+-----------+
+3 rows in set (0.03 sec)
+
+mysql> SELECT
+    ->     s.student_name AS 'Student Name',
+    ->     t.task_title AS 'Task Name',
+    ->     t.status AS 'Status'
+    -> FROM students s
+    -> LEFT JOIN tasks t
+    -> ON s.student_id = t.student_id;
++--------------+----------------+-----------+
+| Student Name | Task Name      | Status    |
++--------------+----------------+-----------+
+| Rahul        | SQL Assignment | Submitted |
+| Rahul        | HTML Task      | Submitted |
+| Priya        | Java Project   | Pending   |
+| Aman         | NULL           | NULL      |
+| Sneha        | NULL           | NULL      |
++--------------+----------------+-----------+
+5 rows in set (0.02 sec)
